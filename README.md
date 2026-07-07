@@ -290,7 +290,7 @@ https://github.com/dev-mohit-goswami
 
 LinkedIn
 
-https://www.linkedin.com/in/your-linkedin-profile
+wwww.linkedin.com/in/mohit-goswami-11b1b733a
 
 Email
 
