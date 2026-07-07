@@ -13,7 +13,32 @@ export default function TransactionTable({
   dashboard = false,
 }) {
 
+const handleQuickFilter = async (type) => {
+  try {
+    const res = await filterTransactions(type);
 
+    if (Array.isArray(res.data)) {
+      setTransactions(res.data);
+    }
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+const handleDateFilter = async ({ startDate, endDate }) => {
+  try {
+    const res = await filterTransactions({
+      startDate,
+      endDate,
+    });
+
+    if (Array.isArray(res.data)) {
+      setTransactions(res.data);
+    }
+  } catch (error) {
+    console.log(error);
+  }
+};
   return (
 
     <div className="bg-white rounded-3xl shadow-lg border border-gray-100 overflow-hidden">

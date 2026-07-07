@@ -1,5 +1,16 @@
+import {
+  FaFilePdf,
+  FaFileExcel,
+  FaPlus,
+  FaSearch,
+} from "react-icons/fa";
+
+import {
+  downloadPdfReport,
+  downloadExcelReport,
+} from "../services/reportService";
+
 import { useEffect, useState } from "react";
-import { FaPlus, FaSearch } from "react-icons/fa";
 
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
@@ -15,7 +26,6 @@ import {
   deleteTransaction,
   filterTransactions,
 } from "../services/transactionService";
-
 export default function Transactions() {
 
   const [transactions, setTransactions] = useState([]);
@@ -60,22 +70,72 @@ const loadTransactions = async () => {
     console.error(error);
   }
 };
+const handleDateFilter = async ({ startDate, endDate }) => {
 
-  const handleFilter = async (filter) => {
+    const res = await filterTransactions({
+        startDate,
+        endDate,
+    });
 
-    try {
+    setTransactions(res.data);
+};
+const handleQuickFilter = async (type) => {
 
-      const res = await filterTransactions(filter);
+    const today = new Date();
 
-      setTransactions(res.data);
+    let startDate = null;
+    let endDate = null;
 
-    } catch (error) {
+    switch (type) {
 
-      console.log(error);
+        case "today":
+            startDate = endDate = today.toISOString().split("T")[0];
+            break;
 
+        case "yesterday":
+            today.setDate(today.getDate() - 1);
+            startDate = endDate = today.toISOString().split("T")[0];
+            break;
+
+        case "7days":
+            endDate = new Date().toISOString().split("T")[0];
+            today.setDate(today.getDate() - 6);
+            startDate = today.toISOString().split("T")[0];
+            break;
+
+        case "30days":
+            endDate = new Date().toISOString().split("T")[0];
+            today.setDate(today.getDate() - 29);
+            startDate = today.toISOString().split("T")[0];
+            break;
+
+        case "month":
+            startDate = new Date(
+                new Date().getFullYear(),
+                new Date().getMonth(),
+                1
+            ).toISOString().split("T")[0];
+
+            endDate = new Date().toISOString().split("T")[0];
+            break;
+
+        case "year":
+            startDate = `${new Date().getFullYear()}-01-01`;
+            endDate = new Date().toISOString().split("T")[0];
+            break;
+
+        default:
+            loadTransactions();
+            return;
     }
-  };
 
+    const res = await filterTransactions({
+        startDate,
+        endDate,
+    });
+
+    setTransactions(res.data);
+};
   const saveTransaction = async () => {
 
     try {
@@ -163,23 +223,26 @@ const filteredTransactions = transactions.filter((item) =>
 
         <div className="p-8">
 
-          <div className="flex justify-between items-center mb-8">
+          <div className="flex items-center gap-3">
 
-            <div>
+            <button
+              onClick={downloadPdfReport}
+              className="bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-xl flex items-center gap-2 shadow-md"
+            >
+              <FaFilePdf />
+              Download PDF
+            </button>
 
-              <h1 className="text-4xl font-bold">
-                Transactions
-              </h1>
-
-              <p className="text-gray-500 mt-2">
-                Manage your Income & Expense
-              </p>
-
-            </div>
+            <button
+              onClick={downloadExcelReport}
+              className="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl flex items-center gap-2 shadow-md"
+            >
+              <FaFileExcel />
+              Download Excel
+            </button>
 
             <button
               onClick={() => {
-
                 setEditingId(null);
 
                 setForm({
@@ -190,20 +253,14 @@ const filteredTransactions = transactions.filter((item) =>
                 });
 
                 setShowModal(true);
-
               }}
-              className="bg-black text-white px-6 py-3 rounded-xl flex items-center gap-2 hover:bg-gray-800"
+              className="bg-black hover:bg-gray-800 text-white px-6 py-3 rounded-xl flex items-center gap-2 shadow-md"
             >
-
               <FaPlus />
-
               Add Transaction
-
             </button>
 
           </div>
-
-          {/* Search */}
 
           <div className="bg-white rounded-xl shadow-md p-5 mb-6">
 
@@ -223,13 +280,12 @@ const filteredTransactions = transactions.filter((item) =>
 
           </div>
 
-          {/* Filter */}
-
-          <TransactionFilter
-            onFilter={handleFilter}
-          />
-
-          {/* Table */}
+            <TransactionFilter
+                onQuickFilter={handleQuickFilter}
+                onDateFilter={handleDateFilter}
+                onReset={loadTransactions}
+            />
+  
 
           <TransactionTable
             transactions={filteredTransactions}

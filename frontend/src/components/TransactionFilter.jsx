@@ -1,134 +1,163 @@
 import { useState } from "react";
+import { FaSearch, FaUndo } from "react-icons/fa";
 
-export default function TransactionFilter({ onFilter }) {
+export default function TransactionFilter({
+  onQuickFilter,
+  onDateFilter,
+  onReset,
+}) {
 
-  const [filter, setFilter] = useState({
-    field: "transactionTime",
-    operator: "is",
-    startDate: "",
-    endDate: "",
-  });
+  const [quickFilter, setQuickFilter] = useState("all");
 
-  const handleChange = (e) => {
-    setFilter({
-      ...filter,
-      [e.target.name]: e.target.value,
-    });
+  const [fromDate, setFromDate] = useState("");
+
+  const [toDate, setToDate] = useState("");
+
+  const handleQuickFilter = (value) => {
+
+    setQuickFilter(value);
+
+    onQuickFilter(value);
+
   };
 
   const handleSearch = () => {
-    onFilter(filter);
+
+    onDateFilter({
+      startDate: fromDate,
+      endDate: toDate,
+    });
+
   };
 
   const handleReset = () => {
-    const data = {
-      field: "transactionTime",
-      operator: "is",
-      startDate: "",
-      endDate: "",
-    };
 
-    setFilter(data);
-    onFilter(data);
+    setQuickFilter("all");
+
+    setFromDate("");
+
+    setToDate("");
+
+    onReset();
+
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
 
-      <div className="grid md:grid-cols-5 gap-4">
+    <div className="bg-white rounded-2xl shadow-md border border-gray-200 p-6 mb-6">
+
+      <div className="grid lg:grid-cols-4 md:grid-cols-2 gap-5">
+
+        {/* Quick Filter */}
 
         <div>
 
-          <label className="text-sm font-medium">
-            Date Field
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+
+            Quick Filter
+
           </label>
 
           <select
-            name="field"
-            value={filter.field}
-            onChange={handleChange}
-            className="w-full border rounded-lg px-4 py-3 mt-2"
+            value={quickFilter}
+            onChange={(e) => handleQuickFilter(e.target.value)}
+            className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:ring-2 focus:ring-black"
           >
-            <option value="transactionTime">
-              Transaction Date
+
+            <option value="all">
+              All Transactions
+            </option>
+
+            <option value="today">
+              Today
+            </option>
+
+            <option value="yesterday">
+              Yesterday
+            </option>
+
+            <option value="7days">
+              Last 7 Days
+            </option>
+
+            <option value="30days">
+              Last 30 Days
+            </option>
+
+            <option value="month">
+              This Month
+            </option>
+
+            <option value="year">
+              This Year
             </option>
 
           </select>
 
         </div>
 
-        <div>
-
-          <label className="text-sm font-medium">
-            Condition
-          </label>
-
-          <select
-            name="operator"
-            value={filter.operator}
-            onChange={handleChange}
-            className="w-full border rounded-lg px-4 py-3 mt-2"
-          >
-            <option value="is">Is</option>
-            <option value="before">Is Before</option>
-            <option value="after">Is After</option>
-            <option value="onOrBefore">On or Before</option>
-            <option value="onOrAfter">On or After</option>
-            <option value="between">Between</option>
-          </select>
-
-        </div>
+        {/* From Date */}
 
         <div>
 
-          <label className="text-sm font-medium">
-            Start Date
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+
+            From Date
+
           </label>
 
           <input
             type="date"
-            name="startDate"
-            value={filter.startDate}
-            onChange={handleChange}
-            className="w-full border rounded-lg px-4 py-3 mt-2"
+            value={fromDate}
+            onChange={(e) => setFromDate(e.target.value)}
+            className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:ring-2 focus:ring-black"
           />
 
         </div>
 
-        {filter.operator === "between" && (
+        {/* To Date */}
 
-          <div>
+        <div>
 
-            <label className="text-sm font-medium">
-              End Date
-            </label>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
 
-            <input
-              type="date"
-              name="endDate"
-              value={filter.endDate}
-              onChange={handleChange}
-              className="w-full border rounded-lg px-4 py-3 mt-2"
-            />
+            To Date
 
-          </div>
+          </label>
 
-        )}
+          <input
+            type="date"
+            value={toDate}
+            onChange={(e) => setToDate(e.target.value)}
+            className="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:ring-2 focus:ring-black"
+          />
+
+        </div>
+
+        {/* Buttons */}
 
         <div className="flex items-end gap-3">
 
           <button
             onClick={handleSearch}
-            className="bg-black text-white px-6 py-3 rounded-lg hover:bg-gray-900"
+            className="flex-1 bg-black text-white rounded-xl py-3 flex justify-center items-center gap-2 hover:bg-gray-800 transition"
           >
+
+            <FaSearch />
+
             Search
+
           </button>
 
           <button
             onClick={handleReset}
-            className="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700"
+            className="flex-1 border border-gray-300 rounded-xl py-3 flex justify-center items-center gap-2 hover:bg-gray-100 transition"
           >
+
+            <FaUndo />
+
             Reset
+
           </button>
 
         </div>
@@ -136,5 +165,7 @@ export default function TransactionFilter({ onFilter }) {
       </div>
 
     </div>
+
   );
+
 }

@@ -12,5 +12,5 @@ export const updateTransaction = (id, data) =>
 export const deleteTransaction = (id) =>
     api.delete(`/transactions/${id}`);
 
-export const filterTransactions = (filter) =>
-    api.post("/transactions/filter", filter);
+export const filterTransactions = (data) =>
+    api.post("/transactions/filter", data);
